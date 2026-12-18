@@ -1,199 +1,762 @@
 <!DOCTYPE html>
-<html lang="zh-CN">z
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>小报</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: #f4ecd8;
-            color: #2c2c2c;
-            font-family: 'Georgia', '宋体', serif;
-            padding: 40px 20px;
-            line-height: 1.8;
-        }
-        .newspaper {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: #fdf6e3;
-            padding: 40px;
-            border: 1px solid #d3c6a6;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-        .header {
-            text-align: center;
-            border-bottom: 4px double #2c2c2c;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-        }
-        .header h1 {
-            font-size: 3.5rem;
-            letter-spacing: 8px;
-            font-weight: 900;
-            margin-bottom: 10px;
-        }
-        .header .date {
-            font-size: 0.9rem;
-            color: #666;
-            display: flex;
-            justify-content: space-between;
-            border-top: 1px solid #2c2c2c;
-            border-bottom: 1px solid #2c2c2c;
-            padding: 5px 10px;
-            margin-top: 10px;
-        }
-        .columns {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-top: 20px;
-        }
-        .article {
-            border-bottom: 1px dashed #d3c6a6;
-            padding-bottom: 20px;
-            margin-bottom: 20px;
-        }
-        .article h2 {
-            font-size: 1.4rem;
-            margin-bottom: 10px;
-            border-left: 4px solid #8b0000;
-            padding-left: 10px;
-        }
-        .article p {
-            font-size: 0.95rem;
-            text-indent: 2em;
-            color: #444;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            border-top: 4px double #2c2c2c;
-            padding-top: 15px;
-            font-size: 0.8rem;
-            color: #888;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>迷宫？</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      user-select: none;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(145deg, #0b0e1a 0%, #1a1f2f 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .game-wrapper {
+      background: #11141f;
+      border-radius: 48px;
+      padding: 24px;
+      box-shadow: 0 25px 40px rgba(0,0,0,0.8), inset 0 1px 3px rgba(255,255,255,0.08);
+      border: 1px solid #2f3547;
+    }
+    .container {
+      width: 560px;
+      max-width: 100%;
+      background: #0f121c;
+      border-radius: 32px;
+      padding: 32px 28px;
+      box-shadow: inset 0 2px 8px #00000055, 0 10px 20px #00000080;
+    }
+    h1 {
+      text-align: center;
+      font-size: 3.2rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      margin: 0 0 24px 0;
+      color: #f0e6d0;
+      text-shadow: 0 0 8px #ffb347, 0 0 20px #ff6a00, 0 4px 0 #2a1e0c;
+      transform: rotate(-1deg);
+      word-break: keep-all;
+    }
+    h1 span {
+      display: inline-block;
+      transform: rotate(2deg);
+    }
+    .screen {
+      display: block;
+    }
+    .screen.hidden {
+      display: none;
+    }
+    .auth-box {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .input-group label {
+      color: #b9c2d9;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      margin-left: 8px;
+    }
+    .input-group input {
+      background: #1e2332;
+      border: 2px solid #2f3b54;
+      border-radius: 40px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      color: #f0f4ff;
+      outline: none;
+      transition: all 0.15s;
+      font-weight: 500;
+    }
+    .input-group input:focus {
+      border-color: #f0b34b;
+      box-shadow: 0 0 0 4px #f0b34b33;
+    }
+    .btn {
+      background: #2f3b54;
+      border: none;
+      border-radius: 40px;
+      padding: 14px 24px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #eef3ff;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.1s;
+      box-shadow: 0 6px 0 #0b0e16, 0 10px 16px #00000050;
+      border: 1px solid #4a5a78;
+      text-transform: uppercase;
+    }
+    .btn:hover {
+      background: #3d4b6b;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #0b0e16, 0 14px 20px #00000060;
+    }
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0b0e16, 0 8px 12px #00000060;
+    }
+    .btn-primary {
+      background: #f0b34b;
+      color: #1a1205;
+      border-color: #ffd966;
+      box-shadow: 0 6px 0 #8b621f, 0 10px 16px #00000070;
+    }
+    .btn-primary:hover {
+      background: #ffc55c;
+    }
+    .link-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      color: #8b9bb8;
+      font-weight: 500;
+    }
+    .link-row a {
+      color: #f0b34b;
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px dotted #f0b34b55;
+    }
+    .link-row a:hover {
+      color: #ffd47a;
+    }
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin: 28px 0 20px;
+    }
+    .level-card {
+      background: #1b2130;
+      border-radius: 20px;
+      padding: 18px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: #bcc6dd;
+      border: 2px solid #2f3b54;
+      box-shadow: 0 6px 0 #0b0e16;
+      transition: all 0.1s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .level-card.unlocked {
+      background: #2a3349;
+      border-color: #f0b34b;
+      color: #ffd98c;
+      box-shadow: 0 6px 0 #8b621f, 0 0 12px #f0b34b55;
+      cursor: pointer;
+    }
+    .level-card.unlocked:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 #8b621f, 0 0 20px #f0b34b80;
+    }
+    .level-card.locked {
+      opacity: 0.6;
+      filter: grayscale(0.8);
+      cursor: not-allowed;
+      box-shadow: 0 4px 0 #07090f;
+    }
+    .level-card .small {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #8899bb;
+      letter-spacing: 0.5px;
+    }
+    .maze-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .maze-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      color: #cfd9f0;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+    .maze-header .level-badge {
+      background: #f0b34b22;
+      border-radius: 40px;
+      padding: 8px 18px;
+      border: 1px solid #f0b34b55;
+      color: #f0d9a0;
+      font-size: 1.1rem;
+    }
+    .maze-grid {
+      display: grid;
+      background: #111520;
+      padding: 12px;
+      border-radius: 28px;
+      box-shadow: inset 0 0 0 2px #1f2638, 0 14px 18px #00000080;
+      gap: 3px;
+    }
+    .maze-cell {
+      width: 40px;
+      height: 40px;
+      background: #1e2436;
+      border-radius: 10px;
+      box-shadow: inset 0 -3px 0 #0b0e16, inset 0 2px 6px #ffffff08;
+      transition: all 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 900;
+      text-shadow: 0 2px 5px black;
+    }
+    .maze-cell.wall {
+      background: #232b40;
+      box-shadow: inset 0 -2px 0 #0e121f, inset 0 0 0 2px #2f3b54;
+    }
+    .maze-cell.player {
+      background: #f0b34b;
+      box-shadow: 0 0 18px #f0b34b, inset 0 -3px 0 #8b621f;
+      color: #1f1a0a;
+      font-size: 1.6rem;
+    }
+    .maze-cell.exit {
+      background: #4caf7a;
+      box-shadow: 0 0 14px #4caf7a, inset 0 -3px 0 #1e5e3a;
+      color: #dbffe9;
+      font-size: 1.8rem;
+    }
+    .maze-cell.trap {
+      background: #a1334b;
+      box-shadow: 0 0 12px #ff3b6b, inset 0 -3px 0 #57132a;
+      color: #ffb3c6;
+    }
+    .maze-cell.portal {
+      background: #7344c9;
+      box-shadow: 0 0 18px #a272ff, inset 0 -3px 0 #371e6b;
+      color: #e6d7ff;
+    }
+    .maze-cell.moving-wall {
+      background: #2f3b54;
+      box-shadow: inset 0 0 0 2px #6b4e1a, 0 0 8px #b8862f;
+      color: #dbb86a;
+    }
+    .maze-footer {
+      display: flex;
+      gap: 16px;
+      margin-top: 6px;
+    }
+    .message-box {
+      background: #0b0e16;
+      border-radius: 30px;
+      padding: 12px 24px;
+      font-weight: 600;
+      color: #b7c7e0;
+      min-height: 3rem;
+      text-align: center;
+    }
+    .red-message {
+      color: #ff6f6f;
+      text-shadow: 0 0 10px #ff0000aa;
+    }
+    .win-message {
+      color: #8effb0;
+      text-shadow: 0 0 10px #00ff80aa;
+    }
+    .logout {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .small-btn {
+      background: #222a3c;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 0 #0a0d14;
+    }
+    .back-btn {
+      background: #3a3244;
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      box-shadow: 0 5px 0 #17121f;
+      border-color: #6b5a7a;
+    }
+  </style>
 </head>
 <body>
-    <div class="newspaper">
-        <div class="header">
-            <h1>杂报</h1>
-            <div class="date">
-                <span>第 001 期</span>
-                <span id="today">2026年9月14日</span>
-            </div>
+<div class="game-wrapper">
+  <div class="container">
+    <h1>迷 宫 <span>！</span><span>！</span><span>！</span><span>！</span><span>！</span></h1>
+
+    <!-- 登录界面 -->
+    <div id="loginScreen" class="screen">
+      <div class="auth-box">
+        <div class="input-group">
+          <label>用户名</label>
+          <input type="text" id="loginUser" placeholder="例如: 红温玩家" value="player">
         </div>
-
-        <div class="columns">
-            <div class="article">
-                <h2>📌 发现私人电脑光看着太无聊了，大脸朝地，想出的，便做了这个网站</h2>
-                <p>📌 最难读的地名
-                    冰岛有一座火山，名叫：
-                    Eyjafjallajökull
-
-                    2010年它喷发时，全世界的新闻主播都念不出这个名字，最后只能直接说“冰岛那座火山”。
-                    冰岛人自己念起来倒是很顺，但对其他人来说，这串字母就像一串密码。
-                    
-                    😂 最搞笑的地名
-
-                    在挪威，有一个小镇叫：
-                    Hell
-
-                    没错，英文意思就是“地狱”。更绝的是，这里冬天真的会结冰，火车站的牌子写着“Hell Station”。
-                    如果你从这儿寄信，邮戳上盖的章就是“来自地狱的问候”。
-
-                    📌 地理位置冷知识：被国境线穿过的小镇
-                    在比利时和荷兰的边境线上，有个叫巴勒（Baarle） 的小镇，这里可能是地球上最混乱的地方之一。
-
-                    整个镇子被切成了 30 多块互相嵌套的“飞地” 。更绝的是，有些房子卧室和客厅分属不同国家，睡觉在床上翻个身可能就算“跨国”了 。
-
-                    在这里，大家买东西得看国境线：荷兰那边买奶酪便宜，比利时那边香烟和汽油更划算 。最麻烦的是寄信——如果你要把信寄给住在街对面的邻居，这封信得先寄到首都中转，然后再兜一大圈才能回来，运费按国际标准算。</p>
-
-                </p>
-            </div>
-
-            <div class="article">
-                <h2>📖 聊斋志异</h2>
-                <p>狼
-                    原文：
-                    一屠晚归，担中肉尽，止有剩骨。途中两狼，缀行甚远。
-                    屠惧，投以骨。一狼得骨止，一狼仍从。复投之，后狼止而前狼又至。骨已尽矣，而两狼之并驱如故。
-                    屠大窘，恐前后受其敌。顾野有麦场，场主积薪其中，苫蔽成丘。屠乃奔倚其下，弛担持刀。狼不敢前，眈眈相向。
-                    少时，一狼径去，其一犬坐于前。久之，目似瞑，意暇甚。屠暴起，以刀劈狼首，又数刀毙之。方欲行，转视积薪后，一狼洞其中，意将隧入以攻其后也。身已半入，止露尻尾。屠自后断其股，亦毙之。乃悟前狼假寐，盖以诱敌。
-                    狼亦黠矣，而顷刻两毙，禽兽之变诈几何哉？止增笑耳。
-
-                    白话：
-                    一个屠户傍晚回家，担子里的肉已经卖完了，只剩下一些骨头。路上遇到两只狼，紧跟着他走了很远。
-                    屠户害怕了，就把骨头扔给它们。一只狼得到骨头就停下了，另一只狼仍然跟着。屠户又扔了一块骨头，后面那只狼停下了，可前面那只又跟上来了。骨头已经扔完了，但两只狼还是像原来一样一起追赶。
-                    屠户非常窘迫，害怕前后同时受到攻击。他看见野地里有个麦场，场主把柴草堆在中间，覆盖成小山似的。屠户就跑过去靠在柴草堆下面，放下担子拿起刀。狼不敢上前，瞪眼朝着他。
-                    过了一会儿，一只狼径直走开了，另一只像狗一样坐在前面。时间长了，那只狼的眼睛好像闭上了，神情很悠闲。屠户突然跳起来，用刀劈狼的脑袋，又连砍几刀把它砍死了。
-                    刚要走，转身看柴草堆后面，另一只狼正在里面打洞，想钻过去从背后攻击他。狼的身子已经钻进一半，只露出屁股和尾巴。屠户从后面砍断了它的大腿，也把它砍死了。这才明白前面那只狼假装睡觉，原来是用来诱惑敌人的。
-                    狼也太狡猾了，可是一会儿两只狼都被杀死了，禽兽的欺骗手段能有多少呢？只是增加笑料罢了。
-
-                    </p>
-            </div>
-
-            <div class="article">
-                <h2>📌 天文发现：宇宙中最轻的“死亡双星”</h2>
-                <p> 最近，中国天眼FAST发现了一个特别的双中子星系统，编号PSR J1856-0039。中子星是巨大恒星死亡后留下的“残骸”，密度极高，一勺就重达数亿吨。
-                    这个系统的特别之处在于：
-                    它很“轻”：两颗中子星加起来的总质量只有2.488倍太阳质量，是目前已知最轻的双中子星组合。其中一颗伴星的质量仅约1.19倍太阳质量，逼近理论允许的极限。
-                    它们“贴”得极近：轨道周期只有2.36小时，也就是说，它们大约两个半小时就互相绕一圈。这是已知第二短的双中子星轨道。
-                    验证了爱因斯坦：由于靠得极近，引力极强，科学家精确观测到了引力红移、时间膨胀等相对论效应，数据与广义相对论的预测高度吻合。
-                    科学家推演，这两颗星将在约8200万年后碰撞并合，届时会产生引力波，并可能锻造出黄金、铂金等重元素。
-                </p>
-            </div>
-
-            <div class="article">
-                <h2>😂 哈哈一笑</h2>
-                <p> 😂 笑话1：聪明的鹦鹉
-                    
-                    一个人去买鹦鹉，看到一只鹦鹉标价：“会两门语言，200块。”
-                    另一只：“会四门语言，400块。”
-                    最后一只老掉牙的鹦鹉，标价800块。
-                    他问老板：“这只鹦鹉会几门语言？”
-                    老板说：“它什么都不会。”
-                    “那它为什么卖800？”
-                    老板：“因为另外两只鹦鹉都叫它‘老板’。”
-
-                    😂 笑话2：地理课上的神回复
-                    
-                    老师问：“谁能告诉我，为什么欧洲人总喜欢去海边度假？”
-                    一个学生举手：“因为他们的国家太小了，不去海边就出国了。”
-
-                    😂 笑话3：聪明的狗
-                    
-                    一个人走进酒吧，带着一条狗。
-                    酒保说：“对不起，宠物不能进来。”
-                    那人说：“这不是普通狗，它会说话。”
-                    酒保不信，那人就对狗说：“你昨天干了什么？”
-                    狗说：“昨天我帮主人看家，还去公园追了松鼠。”
-                    酒保惊呆了：“这狗真的会说话！那你现在想让它干什么？”
-                    那人：“我想让它告诉我，它昨天到底把我的车钥匙藏哪了。”
-
-                    😂 笑话4：最简短的笑话
-                    
-                    我给我妈讲了一个关于“拖延症”的笑话。
-                    她说：“等会儿再听。”
-                    我说：“这怎么行？”
-                    她不耐烦的道：“快说！”
-                    我不紧不慢说：“等会儿再说。” 
-                    “说！”                    
-                    “说完了。”
-                    “......"
-                    </p>
-            </div>
+        <div class="input-group">
+          <label>密码</label>
+          <input type="password" id="loginPass" placeholder="******" value="123456">
         </div>
-
-        <div class="footer">
-            杂报 | 乱更新 | Dreamflyunder.
+        <button class="btn btn-primary" id="loginBtn">登录</button>
+        <div class="link-row">
+          <span>还没有账号？</span><a id="goToRegister">注册</a>
         </div>
+      </div>
     </div>
 
-    <script>
-        const today = new Date();
-        const dateStr = today.getFullYear() + "年" + (today.getMonth()+1) + "月" + today.getDate() + "日";
-        document.getElementById("today").innerText = dateStr;
-    </script>
+    <!-- 注册界面 -->
+    <div id="registerScreen" class="screen hidden">
+      <div class="auth-box">
+        <div class="input-group">
+          <label>用户名</label>
+          <input type="text" id="regUser" placeholder="取个响亮的名字">
+        </div>
+        <div class="input-group">
+          <label>密码</label>
+          <input type="password" id="regPass" placeholder="至少6位">
+        </div>
+        <div class="input-group">
+          <label>确认密码</label>
+          <input type="password" id="regConfirm" placeholder="再输入一次">
+        </div>
+        <button class="btn btn-primary" id="registerBtn">注册并登录</button>
+        <div class="link-row">
+          <span>已有账号？</span><a id="goToLogin">登录</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 关卡选择界面 -->
+    <div id="levelScreen" class="screen hidden">
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="message-box" id="levelMessage">选择关卡开始受苦</div>
+      <div class="logout">
+        <button class="btn small-btn" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="gameScreen" class="screen hidden">
+      <div class="maze-area">
+        <div class="maze-header">
+          <button class="btn back-btn" id="backToLevels">← 返回</button>
+          <div class="level-badge" id="currentLevelLabel">关卡 1</div>
+        </div>
+        <div class="maze-grid" id="mazeGrid"></div>
+        <div class="message-box" id="gameMessage">使用方向键移动</div>
+        <div class="maze-footer">
+          <button class="btn" id="resetLevelBtn">重置本关</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function(){
+    // ---------- 全局状态 ----------
+    let users = JSON.parse(localStorage.getItem('maze_users') || '{}'); // { username: password }
+    let currentUser = localStorage.getItem('maze_currentUser') || null;
+    // 解锁进度: { username: maxUnlockedLevel } , 默认1
+    let progress = JSON.parse(localStorage.getItem('maze_progress') || '{}');
+    if (!progress[currentUser]) progress[currentUser] = 1;
+
+    // 游戏运行状态
+    let currentLevel = 1;
+    let maze = [];          // 二维数组 0=通路, 1=墙, 2=出口, 3=陷阱, 4=传送门, 5=移动墙(特殊处理)
+    let playerPos = { x: 1, y: 1 };
+    let exitPos = { x: 0, y: 0 };
+    let traps = new Set();  // 存储 "x,y"
+    let portals = new Map(); // "x,y" -> { x, y }
+    let movingWalls = [];   // { x, y, dir, step, range } 简单来回移动
+    let intervalId = null;
+    let gameActive = false;
+
+    // 关卡尺寸 (固定 11x11 为了简单，但不同关卡内容不同)
+    const ROWS = 11, COLS = 11;
+
+    // 工具: 保存users/progress
+    function saveUsers() { localStorage.setItem('maze_users', JSON.stringify(users)); }
+    function saveProgress() { localStorage.setItem('maze_progress', JSON.stringify(progress)); }
+    function saveCurrentUser() { localStorage.setItem('maze_currentUser', currentUser); }
+
+    // ---------- 界面切换 ----------
+    const loginScreen = document.getElementById('loginScreen');
+    const registerScreen = document.getElementById('registerScreen');
+    const levelScreen = document.getElementById('levelScreen');
+    const gameScreen = document.getElementById('gameScreen');
+
+    function showScreen(screen) {
+      [loginScreen, registerScreen, levelScreen, gameScreen].forEach(s => s.classList.add('hidden'));
+      screen.classList.remove('hidden');
+    }
+
+    // 登录/注册逻辑
+    document.getElementById('goToRegister').onclick = () => showScreen(registerScreen);
+    document.getElementById('goToLogin').onclick = () => showScreen(loginScreen);
+
+    document.getElementById('loginBtn').onclick = () => {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      if (!user || !pass) { alert('请输入用户名和密码'); return; }
+      if (!users[user]) { alert('用户不存在，请注册'); return; }
+      if (users[user] !== pass) { alert('密码错误'); return; }
+      currentUser = user;
+      saveCurrentUser();
+      if (!progress[currentUser]) { progress[currentUser] = 1; saveProgress(); }
+      showScreen(levelScreen);
+      renderLevelGrid();
+    };
+
+    document.getElementById('registerBtn').onclick = () => {
+      const user = document.getElementById('regUser').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const confirm = document.getElementById('regConfirm').value;
+      if (!user || !pass) { alert('用户名和密码不能为空'); return; }
+      if (pass.length < 6) { alert('密码至少6位'); return; }
+      if (pass !== confirm) { alert('两次密码不一致'); return; }
+      if (users[user]) { alert('用户名已存在'); return; }
+      users[user] = pass;
+      saveUsers();
+      currentUser = user;
+      saveCurrentUser();
+      progress[currentUser] = 1;
+      saveProgress();
+      alert('注册成功，自动登录');
+      showScreen(levelScreen);
+      renderLevelGrid();
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      currentUser = null;
+      localStorage.removeItem('maze_currentUser');
+      showScreen(loginScreen);
+    };
+
+    // 渲染关卡选择
+    function renderLevelGrid() {
+      const grid = document.getElementById('levelGrid');
+      grid.innerHTML = '';
+      const maxUnlocked = progress[currentUser] || 1;
+      for (let i = 1; i <= 5; i++) {
+        const card = document.createElement('div');
+        card.className = `level-card ${i <= maxUnlocked ? 'unlocked' : 'locked'}`;
+        card.innerHTML = `<span>${i}</span><span class="small">${i === 1 ? '普通' : '坑爹'}</span>`;
+        if (i <= maxUnlocked) {
+          card.onclick = () => startLevel(i);
+        }
+        grid.appendChild(card);
+      }
+    }
+
+    // ---------- 关卡生成 ----------
+    function generateLevel(level) {
+      // 初始化迷宫全为墙
+      const m = Array(ROWS).fill().map(() => Array(COLS).fill(1));
+      // 挖出简单路径: 使用深度优先或简单走廊保证通路 (这里采用固定的走廊结构, 但每关不同)
+      // 为了省事，我们用简单的预设迷宫，但每关加不同道具
+      // 基础走廊: (1,1)到(9,9)的蜿蜒路径
+      // 先清空一些内部区域作为通路
+      for (let y = 1; y < ROWS-1; y++) {
+        for (let x = 1; x < COLS-1; x++) {
+          if (x % 2 === 1 || y % 2 === 1) m[y][x] = 0; // 奇数行/列通路
+        }
+      }
+      // 但这样会产生太多通路，我们固定一个更好的迷宫形状
+      // 直接定义一个预设迷宫 (11x11) 保证连通
+      const baseMaze = [
+        [1,1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,1,0,0,0,0,0,1],
+        [1,0,1,0,1,0,1,1,1,0,1],
+        [1,0,1,0,0,0,1,0,0,0,1],
+        [1,0,1,1,1,0,1,0,1,1,1],
+        [1,0,0,0,1,0,0,0,1,0,1],
+        [1,1,1,0,1,1,1,0,1,0,1],
+        [1,0,0,0,0,0,1,0,0,0,1],
+        [1,0,1,1,1,0,1,1,1,0,1],
+        [1,0,0,0,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1,1]
+      ];
+      // 根据关卡微调，增加不同陷阱
+      // 复制 baseMaze
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          m[y][x] = baseMaze[y][x];
+        }
+      }
+      // 设置玩家起点 (1,1) 为通路
+      m[1][1] = 0;
+      // 设置出口 (9,9) 为出口
+      m[9][9] = 2;
+      exitPos = { x: 9, y: 9 };
+
+      // 清空陷阱、传送门、移动墙
+      traps.clear();
+      portals.clear();
+      movingWalls = [];
+
+      // 根据关卡添加坑爹道具
+      if (level >= 2) {
+        // 关卡2: 增加陷阱
+        const trapPositions = [[3,3], [7,7], [5,5], [7,3], [3,7]];
+        trapPositions.forEach(([x,y]) => {
+          if (m[y][x] === 0 && !(x===1&&y===1) && !(x===9&&y===9)) {
+            m[y][x] = 3; // 陷阱标记，后面用traps集合
+          }
+        });
+        // 记录陷阱
+        for (let y=0; y<ROWS; y++) for (let x=0; x<COLS; x++) if (m[y][x] === 3) traps.add(`${x},${y}`);
+      }
+      if (level >= 3) {
+        // 关卡3: 加传送门 (成对)
+        const portalPairs = [
+          [[2,2], [8,8]],
+          [[2,8], [8,2]]
+        ];
+        portalPairs.forEach(([p1, p2]) => {
+          const [x1,y1] = p1; const [x2,y2] = p2;
+          if (m[y1][x1] === 0 && m[y2][x2] === 0) {
+            m[y1][x1] = 4; // 传送门
+            m[y2][x2] = 4;
+            portals.set(`${x1},${y1}`, { x: x2, y: y2 });
+            portals.set(`${x2},${y2}`, { x: x1, y: y1 });
+          }
+        });
+      }
+      if (level >= 4) {
+        // 关卡4: 移动墙 (用一个简单的来回移动的墙，但为了简单，用静态但带“移动墙”外观，实际不移动？)
+        // 让玩家红温: 看起来像移动墙但其实是静态的，或者真的动？为了简单，我们让它们静态但外观吓人，并增加额外陷阱
+        // 实际上加一些移动墙有点复杂，我们先加静态特殊墙。
+        // 加一些假的出口? 不，还是加隐藏陷阱吧。
+        // 再加一波陷阱，在路径上
+        const extraTraps = [[4,4], [6,6], [4,6], [6,4], [5,6], [6,5]];
+        extraTraps.forEach(([x,y]) => {
+          if (m[y][x] === 0 && !(x===1&&y===1) && !(x===9&&y===9) && !traps.has(`${x},${y}`)) {
+            m[y][x] = 3;
+            traps.add(`${x},${y}`);
+          }
+        });
+        // 增加一个移动墙效果：实际是静态墙，但闪烁？算了，直接标记一些墙为moving-wall视觉
+        // 简单加几个视觉上不一样的墙 (不动，但吓人)
+        for (let i=0; i<3; i++) {
+          const wx = 4+i*2, wy = 2;
+          if (m[wy][wx] === 0) m[wy][wx] = 5; // 视觉移动墙(其实不动)
+        }
+      }
+      if (level >= 5) {
+        // 关卡5: 增加更多陷阱，传送门乱传，还加个假出口？
+        // 再加陷阱
+        const moreTraps = [[2,6], [6,2], [8,6], [6,8], [1,5], [5,1], [9,5], [5,9]];
+        moreTraps.forEach(([x,y]) => {
+          if (m[y][x] === 0 && !(x===1&&y===1) && !(x===9&&y===9) && !traps.has(`${x},${y}`)) {
+            m[y][x] = 3;
+            traps.add(`${x},${y}`);
+          }
+        });
+        // 再加一组传送门
+        if (m[3][7] === 0 && m[7][3] === 0) {
+          m[3][7] = 4; m[7][3] = 4;
+          portals.set('7,3', {x:3,y:7});
+          portals.set('3,7', {x:7,y:3});
+        }
+      }
+
+      // 确保玩家起点和出口没有被覆盖
+      m[1][1] = 0;
+      m[9][9] = 2;
+      // 移除起点/出口位置的陷阱/传送门标记 (如果存在)
+      traps.delete('1,1'); traps.delete('9,9');
+      portals.delete('1,1'); portals.delete('9,9');
+      // 重新整理traps集合基于m数组
+      traps.clear();
+      for (let y=0; y<ROWS; y++) for (let x=0; x<COLS; x++) {
+        if (m[y][x] === 3) traps.add(`${x},${y}`);
+        if (m[y][x] === 4) { /* 已经在portals里 */ }
+      }
+      return m;
+    }
+
+    // ---------- 游戏控制 ----------
+    function startLevel(level) {
+      if (level > (progress[currentUser] || 1)) return;
+      currentLevel = level;
+      maze = generateLevel(level);
+      playerPos = { x: 1, y: 1 };
+      gameActive = true;
+      document.getElementById('currentLevelLabel').innerText = `关卡 ${level} ${level === 1 ? '· 普通' : '· 坑爹'}`;
+      document.getElementById('gameMessage').innerHTML = '用方向键移动，小心红色陷阱！';
+      document.getElementById('gameMessage').className = 'message-box';
+      renderMaze();
+      showScreen(gameScreen);
+
+      if (intervalId) clearInterval(intervalId);
+      // 移动墙动画暂时不做，只是静态视觉，但可以加个小闪烁? 不用了。
+    }
+
+    function renderMaze() {
+      const grid = document.getElementById('mazeGrid');
+      grid.style.gridTemplateColumns = `repeat(${COLS}, 40px)`;
+      grid.innerHTML = '';
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const cell = document.createElement('div');
+          cell.className = 'maze-cell';
+          const val = maze[y][x];
+          if (val === 1) cell.classList.add('wall');
+          else if (val === 2) { cell.classList.add('exit'); cell.textContent = '🚪'; }
+          else if (val === 3) { cell.classList.add('trap'); cell.textContent = '💀'; }
+          else if (val === 4) { cell.classList.add('portal'); cell.textContent = '🌀'; }
+          else if (val === 5) { cell.classList.add('moving-wall'); cell.textContent = '⬛'; }
+          if (playerPos.x === x && playerPos.y === y) {
+            cell.classList.add('player');
+            cell.textContent = '😡';
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function movePlayer(dx, dy) {
+      if (!gameActive) return;
+      const nx = playerPos.x + dx;
+      const ny = playerPos.y + dy;
+      if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return;
+      const cellVal = maze[ny][nx];
+      if (cellVal === 1 || cellVal === 5) { // 墙或移动墙(静态阻挡)
+        return;
+      }
+      // 移动
+      playerPos.x = nx;
+      playerPos.y = ny;
+      // 检查陷阱
+      if (cellVal === 3) {
+        // 踩到陷阱 -> 重置到起点
+        document.getElementById('gameMessage').innerHTML = '💥 踩到陷阱！回到起点！';
+        document.getElementById('gameMessage').className = 'message-box red-message';
+        playerPos = { x: 1, y: 1 };
+        renderMaze();
+        return;
+      }
+      // 检查传送门
+      if (cellVal === 4) {
+        const key = `${nx},${ny}`;
+        if (portals.has(key)) {
+          const dest = portals.get(key);
+          // 防止无限循环: 如果传送门目的地还是传送门，也直接送过去
+          playerPos.x = dest.x;
+          playerPos.y = dest.y;
+          document.getElementById('gameMessage').innerHTML = '🌀 传送门！被传走了...';
+          document.getElementById('gameMessage').className = 'message-box';
+          // 检查传送后是否在陷阱上? 但传送门目标点原本是传送门，不是陷阱
+          renderMaze();
+          // 递归检查传送后位置是否有陷阱? 不会有
+          // 但若传送后正好在出口? 出口优先级? 不，出口是单独检查
+          if (maze[playerPos.y][playerPos.x] === 2) {
+            levelComplete();
+            return;
+          }
+          return;
+        }
+      }
+      // 检查出口
+      if (cellVal === 2) {
+        levelComplete();
+        return;
+      }
+      // 更新消息
+      document.getElementById('gameMessage').innerHTML = '继续前进...';
+      document.getElementById('gameMessage').className = 'message-box';
+      renderMaze();
+    }
+
+    function levelComplete() {
+      gameActive = false;
+      document.getElementById('gameMessage').innerHTML = '🎉 过关！解锁下一关！';
+      document.getElementById('gameMessage').className = 'message-box win-message';
+      // 解锁下一关
+      const nextLevel = currentLevel + 1;
+      if (nextLevel <= 5) {
+        if (!progress[currentUser] || progress[currentUser] < nextLevel) {
+          progress[currentUser] = nextLevel;
+          saveProgress();
+        }
+      }
+      // 更新关卡选择界面
+      renderLevelGrid();
+      // 延迟返回关卡界面
+      setTimeout(() => {
+        if (gameScreen.classList.contains('hidden')) return;
+        showScreen(levelScreen);
+      }, 1200);
+    }
+
+    // 键盘控制
+    window.addEventListener('keydown', (e) => {
+      if (gameScreen.classList.contains('hidden')) return;
+      const key = e.key;
+      if (key.startsWith('Arrow')) {
+        e.preventDefault();
+        if (key === 'ArrowUp') movePlayer(0, -1);
+        else if (key === 'ArrowDown') movePlayer(0, 1);
+        else if (key === 'ArrowLeft') movePlayer(-1, 0);
+        else if (key === 'ArrowRight') movePlayer(1, 0);
+      }
+    });
+
+    // 重置本关
+    document.getElementById('resetLevelBtn').onclick = () => {
+      if (!gameActive) return;
+      playerPos = { x: 1, y: 1 };
+      document.getElementById('gameMessage').innerHTML = '重置关卡，重新开始';
+      document.getElementById('gameMessage').className = 'message-box';
+      renderMaze();
+    };
+
+    // 返回关卡选择
+    document.getElementById('backToLevels').onclick = () => {
+      if (intervalId) clearInterval(intervalId);
+      gameActive = false;
+      showScreen(levelScreen);
+      renderLevelGrid();
+    };
+
+    // 初始化: 如果有登录用户直接进入关卡选择
+    if (currentUser) {
+      if (!progress[currentUser]) { progress[currentUser] = 1; saveProgress(); }
+      showScreen(levelScreen);
+      renderLevelGrid();
+    } else {
+      showScreen(loginScreen);
+    }
+
+    // 清理定时器
+    window.addEventListener('beforeunload', () => {
+      if (intervalId) clearInterval(intervalId);
+    });
+
+  })();
+</script>
 </body>
 </html>
