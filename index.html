@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>迷宫？（v.1.0.0实验版）</title>
+  <title>迷宫！！！！！</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
     body {
@@ -17,17 +17,25 @@
       border: 1px solid #2f3547;
     }
     .container {
-      width: 620px; max-width: 100%; background: #0f121c;
-      border-radius: 32px; padding: 32px 28px;
+      width: 680px; max-width: 100%; background: #0f121c;
+      border-radius: 32px; padding: 28px 24px;
       box-shadow: inset 0 2px 8px #00000055, 0 10px 20px #00000080;
+      position: relative;
     }
     h1 {
-      text-align: center; font-size: 3.2rem; font-weight: 900; letter-spacing: 4px;
-      margin: 0 0 24px 0; color: #f0e6d0;
+      text-align: center; font-size: 3rem; font-weight: 900; letter-spacing: 4px;
+      margin: 0 0 20px 0; color: #f0e6d0;
       text-shadow: 0 0 8px #ffb347, 0 0 20px #ff6a00, 0 4px 0 #2a1e0c;
       transform: rotate(-1deg); word-break: keep-all;
     }
     h1 span { display: inline-block; transform: rotate(2deg); }
+    .version-tag {
+      position: absolute; top: 74px; right: 36px;
+      font-size: 0.72rem; color: #8899bb; letter-spacing: 1px;
+      transform: rotate(2deg);
+      background: #1a1f2f; padding: 2px 10px; border-radius: 20px;
+      border: 1px solid #2f3b54;
+    }
     .screen { display: block; }
     .screen.hidden { display: none; }
     .auth-box { display: flex; flex-direction: column; gap: 18px; }
@@ -70,14 +78,14 @@
     .link-row a:hover { color: #ffd47a; }
     .level-grid {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
-      margin: 28px 0 20px;
+      margin: 24px 0 16px;
     }
     .level-card {
-      background: #1b2130; border-radius: 20px; padding: 18px 8px;
-      text-align: center; font-weight: 800; font-size: 1.5rem; color: #bcc6dd;
+      background: #1b2130; border-radius: 20px; padding: 16px 8px;
+      text-align: center; font-weight: 800; font-size: 1.4rem; color: #bcc6dd;
       border: 2px solid #2f3b54; box-shadow: 0 6px 0 #0b0e16;
       transition: all 0.1s; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
     .level-card.unlocked {
       background: #2a3349; border-color: #f0b34b; color: #ffd98c;
@@ -90,79 +98,77 @@
       opacity: 0.6; filter: grayscale(0.8); cursor: not-allowed;
       box-shadow: 0 4px 0 #07090f;
     }
-    .level-card .small { font-size: 0.7rem; font-weight: 600; color: #8899bb; letter-spacing: 0.5px; }
-    .maze-area { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .level-card .small { font-size: 0.65rem; font-weight: 600; color: #8899bb; letter-spacing: 0.5px; }
+    .maze-area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .maze-header {
       display: flex; justify-content: space-between; align-items: center;
-      width: 100%; color: #cfd9f0; font-weight: 700; padding: 0 8px;
+      width: 100%; color: #cfd9f0; font-weight: 700; padding: 0 4px;
     }
     .maze-header .level-badge {
-      background: #f0b34b22; border-radius: 40px; padding: 8px 18px;
-      border: 1px solid #f0b34b55; color: #f0d9a0; font-size: 1.1rem;
+      background: #f0b34b22; border-radius: 40px; padding: 6px 16px;
+      border: 1px solid #f0b34b55; color: #f0d9a0; font-size: 1rem;
     }
     .maze-grid {
-      display: grid; background: #111520; padding: 10px; border-radius: 24px;
-      box-shadow: inset 0 0 0 2px #1f2638, 0 14px 18px #00000080; gap: 2px;
+      display: grid; background: #0d101a; padding: 8px; border-radius: 20px;
+      box-shadow: inset 0 0 0 2px #1f2638, 0 10px 14px #00000080; gap: 2px;
     }
     .maze-cell {
-      background: #1e2436; border-radius: 6px;
-      box-shadow: inset 0 -2px 0 #0b0e16, inset 0 1px 4px #ffffff08;
-      transition: all 0.08s; display: flex; align-items: center; justify-content: center;
-      font-weight: 900; text-shadow: 0 2px 5px black;
+      background: #1e2436; border-radius: 4px;
+      transition: all 0.06s; display: flex; align-items: center; justify-content: center;
     }
-    .maze-cell.wall {
-      background: #232b40;
-      box-shadow: inset 0 -2px 0 #0e121f, inset 0 0 0 2px #2f3b54;
-    }
-    .maze-cell.player {
-      background: #f0b34b; box-shadow: 0 0 12px #f0b34b, inset 0 -2px 0 #8b621f;
-      color: #1f1a0a;
-    }
-    .maze-cell.exit {
-      background: #4caf7a; box-shadow: 0 0 12px #4caf7a, inset 0 -2px 0 #1e5e3a;
-      color: #dbffe9;
-    }
-    .maze-cell.trap {
-      background: #a1334b; box-shadow: 0 0 10px #ff3b6b, inset 0 -2px 0 #57132a;
-      color: #ffb3c6;
-    }
-    .maze-cell.portal {
-      background: #7344c9; box-shadow: 0 0 14px #a272ff, inset 0 -2px 0 #371e6b;
-      color: #e6d7ff;
-    }
-    .maze-cell.moving-wall {
-      background: #2f3b54;
-      box-shadow: inset 0 0 0 2px #6b4e1a, 0 0 8px #b8862f;
-      color: #dbb86a;
-    }
-    .maze-footer { display: flex; gap: 16px; margin-top: 6px; }
+    .maze-cell.wall { background: #232b40; box-shadow: inset 0 0 0 1px #2f3b54; }
+    .maze-cell.player { background: #f0b34b; box-shadow: 0 0 10px #f0b34b; }
+    .maze-cell.exit { background: #2ecc71; box-shadow: 0 0 10px #2ecc71; }
+    .maze-cell.trap { background: #e74c3c; box-shadow: 0 0 8px #e74c3c; }
+    .maze-cell.portal { background: #9b59b6; box-shadow: 0 0 12px #9b59b6; }
+    .maze-cell.moving-wall { background: #7f8c8d; box-shadow: 0 0 6px #7f8c8d; }
+    .maze-footer { display: flex; gap: 12px; margin-top: 4px; }
     .message-box {
-      background: #0b0e16; border-radius: 30px; padding: 10px 20px;
-      font-weight: 600; color: #b7c7e0; min-height: 2.6rem; text-align: center;
-      font-size: 0.95rem;
+      background: #0b0e16; border-radius: 30px; padding: 8px 18px;
+      font-weight: 600; color: #b7c7e0; min-height: 2.4rem; text-align: center;
+      font-size: 0.9rem;
     }
     .red-message { color: #ff6f6f; text-shadow: 0 0 10px #ff0000aa; }
     .win-message { color: #8effb0; text-shadow: 0 0 10px #00ff80aa; }
-    .logout { margin-top: 12px; display: flex; justify-content: flex-end; }
+    .logout { margin-top: 8px; display: flex; justify-content: flex-end; }
     .small-btn {
       background: #222a3c; padding: 8px 16px; font-size: 0.8rem;
       box-shadow: 0 4px 0 #0a0d14;
     }
     .back-btn {
-      background: #3a3244; padding: 10px 22px; font-size: 0.9rem;
+      background: #3a3244; padding: 8px 18px; font-size: 0.85rem;
       box-shadow: 0 5px 0 #17121f; border-color: #6b5a7a;
     }
-    .legend {
-      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
-      font-size: 0.75rem; color: #8899bb; margin-top: 4px;
+    /* 说明书 */
+    .manual-box {
+      position: absolute; bottom: 28px; left: 28px;
+      background: #0b0e16ee; border: 1px solid #2f3b54;
+      border-radius: 14px; padding: 8px 14px;
+      font-size: 0.68rem; color: #8b9bb8; line-height: 1.6;
+      max-width: 170px; backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px #00000080;
+      pointer-events: none;
     }
-    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .manual-box .title {
+      font-weight: 800; color: #f0b34b; font-size: 0.75rem;
+      margin-bottom: 4px; letter-spacing: 0.5px;
+    }
+    .manual-box .row { display: flex; align-items: center; gap: 6px; }
+    .manual-box .dot {
+      width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+    }
+    .manual-box .dot.player { background: #f0b34b; }
+    .manual-box .dot.exit { background: #2ecc71; }
+    .manual-box .dot.trap { background: #e74c3c; }
+    .manual-box .dot.portal { background: #9b59b6; }
+    .manual-box .dot.mwall { background: #7f8c8d; }
   </style>
 </head>
 <body>
 <div class="game-wrapper">
   <div class="container">
     <h1>迷 宫 <span>！</span><span>！</span><span>！</span><span>！</span><span>！</span></h1>
+    <div class="version-tag">v1.0.0版</div>
 
     <div id="loginScreen" class="screen">
       <div class="auth-box">
@@ -201,9 +207,6 @@
     <div id="levelScreen" class="screen hidden">
       <div class="level-grid" id="levelGrid"></div>
       <div class="message-box" id="levelMessage">选择关卡开始受苦</div>
-      <div class="legend">
-        <span>😡 玩家</span><span>🚪 出口</span><span>💀 陷阱</span><span>🌀 传送门</span><span>⬛ 障碍</span>
-      </div>
       <div class="logout">
         <button class="btn small-btn" id="logoutBtn">退出登录</button>
       </div>
@@ -221,6 +224,17 @@
           <button class="btn" id="resetLevelBtn">重置本关</button>
         </div>
       </div>
+    </div>
+
+    <!-- 说明书: 放在容器左下角 -->
+    <div class="manual-box" id="manualBox">
+      <div class="title">📖 说明书</div>
+      <div class="row"><span class="dot player"></span> 玩家（黄色）</div>
+      <div class="row"><span class="dot exit"></span> 出口（绿色）</div>
+      <div class="row"><span class="dot trap"></span> 陷阱（红色）</div>
+      <div class="row"><span class="dot portal"></span> 传送门（紫色）</div>
+      <div class="row"><span class="dot mwall"></span> 障碍（灰色）</div>
+      <div style="margin-top:4px; color:#667; font-size:0.62rem;">方向键移动 · 有路可走</div>
     </div>
 
   </div>
@@ -310,32 +324,28 @@
       }
     }
 
-    // ========== 完美迷宫生成 (DFS回溯, 保证唯一路径) ==========
+    // ========== 迷宫生成 ==========
     function generateMaze(level) {
-      // 关卡尺寸: 随关卡递增 (奇数)
       const sizes = [
-        null,          // 0 placeholder
-        { rows: 11, cols: 11 }, // 关卡1
-        { rows: 15, cols: 15 }, // 关卡2
-        { rows: 17, cols: 17 }, // 关卡3
-        { rows: 21, cols: 21 }, // 关卡4
-        { rows: 25, cols: 25 }  // 关卡5
+        null,
+        { rows: 11, cols: 11 },
+        { rows: 15, cols: 15 },
+        { rows: 17, cols: 17 },
+        { rows: 21, cols: 21 },
+        { rows: 25, cols: 25 }
       ];
       const size = sizes[level];
       ROWS = size.rows;
       COLS = size.cols;
 
-      // 初始化全为墙
+      // DFS 完美迷宫
       const m = Array(ROWS).fill().map(() => Array(COLS).fill(1));
-
-      // DFS 挖洞，从 (1,1) 开始，每次跳两格
       const stack = [{ x: 1, y: 1 }];
       m[1][1] = 0;
       const dirs = [
         { dx: 0, dy: -2 }, { dx: 0, dy: 2 },
         { dx: -2, dy: 0 }, { dx: 2, dy: 0 }
       ];
-
       while (stack.length) {
         const { x, y } = stack[stack.length - 1];
         const neighbors = [];
@@ -356,11 +366,40 @@
         }
       }
 
-      // 出口固定为右下角内部格子 (ROWS-2, COLS-2)
-      const exitX = COLS - 2;
-      const exitY = ROWS - 2;
+      // 出口固定为 (ROWS-2, COLS-2)
+      const exitX = COLS - 2, exitY = ROWS - 2;
       m[exitY][exitX] = 2;
       exitPos = { x: exitX, y: exitY };
+
+      // BFS 验证连通性: 起点 -> 出口
+      function isReachable(grid) {
+        const visited = Array(ROWS).fill().map(() => Array(COLS).fill(false));
+        const q = [{ x: 1, y: 1 }];
+        visited[1][1] = true;
+        while (q.length) {
+          const { x, y } = q.shift();
+          if (x === exitX && y === exitY) return true;
+          for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && !visited[ny][nx]) {
+              // 可通行: 0,2,3,4 (陷阱/传送门可踩, 出口可进) ; 阻挡: 1,5
+              const v = grid[ny][nx];
+              if (v !== 1 && v !== 5) {
+                visited[ny][nx] = true;
+                q.push({ x: nx, y: ny });
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      // 如果因为某种原因不连通，重试
+      let attempts = 0;
+      while (!isReachable(m) && attempts < 20) {
+        // 重新生成
+        return generateMaze(level); // 递归重试
+      }
 
       // 收集所有通路格子
       const floors = [];
@@ -368,7 +407,7 @@
         for (let x = 1; x < COLS - 1; x++)
           if (m[y][x] === 0) floors.push({ x, y });
 
-      // 排除起点/出口周围 (避免开局踩雷或堵门)
+      // 排除起点/出口周围
       const safe = floors.filter(c => {
         if (c.x === 1 && c.y === 1) return false;
         if (c.x === exitX && c.y === exitY) return false;
@@ -386,9 +425,9 @@
       traps.clear();
       portals.clear();
 
-      // 关卡2+ 陷阱
+      // 关卡2+ 陷阱 (陷阱可踩，不堵路)
       if (level >= 2) {
-        const trapCount = level === 2 ? 6 : level === 3 ? 10 : level === 4 ? 16 : 24;
+        const trapCount = level === 2 ? 6 : level === 3 ? 12 : level === 4 ? 20 : 30;
         for (let i = 0; i < Math.min(trapCount, safe.length); i++) {
           const c = safe[i];
           if (m[c.y][c.x] === 0) {
@@ -398,9 +437,9 @@
         }
       }
 
-      // 关卡3+ 传送门 (成对)
+      // 关卡3+ 传送门 (可通行)
       if (level >= 3) {
-        const pairs = level === 3 ? 2 : level === 4 ? 3 : 5;
+        const pairs = level === 3 ? 2 : level === 4 ? 4 : 6;
         let placed = 0, idx = 0;
         const freeCells = safe.filter(c => m[c.y][c.x] === 0);
         while (placed < pairs && idx < freeCells.length - 1) {
@@ -417,26 +456,50 @@
         }
       }
 
-      // 关卡4+ 移动墙 (静态阻挡, 视觉吓人)
+      // 关卡4+ 移动墙: 必须小心放置，不能堵路!
+      // 只放在死胡同里 (该格子只有一个可通行邻居)
       if (level >= 4) {
-        const mwCount = level === 4 ? 8 : 14;
+        const mwTarget = level === 4 ? 6 : 10;
         let placed = 0;
-        for (let i = 0; i < safe.length && placed < mwCount; i++) {
-          const c = safe[i];
+        // 找出死胡同格子 (只有1个通路邻居)
+        const deadEnds = safe.filter(c => {
+          if (m[c.y][c.x] !== 0) return false;
+          let openNeighbors = 0;
+          for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+            const nx = c.x + dx, ny = c.y + dy;
+            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
+              const v = m[ny][nx];
+              if (v === 0 || v === 3 || v === 4) openNeighbors++;
+            }
+          }
+          return openNeighbors === 1;
+        });
+
+        // 从死胡同里选，放移动墙 (堵死胡同不影响主路)
+        for (let i = 0; i < deadEnds.length && placed < mwTarget; i++) {
+          const c = deadEnds[i];
           if (m[c.y][c.x] === 0) {
             m[c.y][c.x] = 5;
             placed++;
           }
         }
+        // 如果死胡同不够，放弃多余的移动墙 (不强行堵路)
       }
 
-      // 确保起点和出口安全
+      // 最终确保: 起点和出口安全
       m[1][1] = 0;
       m[exitY][exitX] = 2;
       traps.delete('1,1');
       traps.delete(`${exitX},${exitY}`);
       portals.delete('1,1');
       portals.delete(`${exitX},${exitY}`);
+      // 再次验证连通性 (放置移动墙后)
+      if (!isReachable(m)) {
+        // 如果移动墙堵路了，移除所有移动墙
+        for (let y = 0; y < ROWS; y++)
+          for (let x = 0; x < COLS; x++)
+            if (m[y][x] === 5) m[y][x] = 0;
+      }
 
       return m;
     }
@@ -456,14 +519,15 @@
 
     function renderMaze() {
       const grid = document.getElementById('mazeGrid');
-      // 自适应格子大小: 保证整个迷宫不超过约 520px
       const maxGridPx = 520;
-      const cellSize = Math.floor((maxGridPx - (COLS - 1) * 2 - 20) / COLS);
-      const finalSize = Math.max(10, Math.min(36, cellSize));
+      const gap = 2;
+      const padding = 16;
+      const cellSize = Math.floor((maxGridPx - (COLS - 1) * gap - padding) / COLS);
+      const finalSize = Math.max(9, Math.min(32, cellSize));
 
       grid.style.gridTemplateColumns = `repeat(${COLS}, ${finalSize}px)`;
-      grid.style.gap = '2px';
-      grid.style.padding = '10px';
+      grid.style.gap = gap + 'px';
+      grid.style.padding = '8px';
       grid.innerHTML = '';
 
       for (let y = 0; y < ROWS; y++) {
@@ -472,18 +536,13 @@
           cell.className = 'maze-cell';
           cell.style.width = finalSize + 'px';
           cell.style.height = finalSize + 'px';
-          cell.style.fontSize = Math.max(8, Math.floor(finalSize * 0.55)) + 'px';
           const val = maze[y][x];
           if (val === 1) cell.classList.add('wall');
-          else if (val === 2) { cell.classList.add('exit'); cell.textContent = '🚪'; }
-          else if (val === 3) { cell.classList.add('trap'); cell.textContent = '💀'; }
-          else if (val === 4) { cell.classList.add('portal'); cell.textContent = '🌀'; }
-          else if (val === 5) { cell.classList.add('moving-wall'); cell.textContent = '⬛'; }
-
-          if (playerPos.x === x && playerPos.y === y) {
-            cell.classList.add('player');
-            cell.textContent = '😡';
-          }
+          else if (val === 2) cell.classList.add('exit');
+          else if (val === 3) cell.classList.add('trap');
+          else if (val === 4) cell.classList.add('portal');
+          else if (val === 5) cell.classList.add('moving-wall');
+          if (playerPos.x === x && playerPos.y === y) cell.classList.add('player');
           grid.appendChild(cell);
         }
       }
@@ -500,7 +559,6 @@
       playerPos.x = nx;
       playerPos.y = ny;
 
-      // 陷阱
       if (cellVal === 3) {
         document.getElementById('gameMessage').innerHTML = '💥 踩到陷阱！回到起点！';
         document.getElementById('gameMessage').className = 'message-box red-message';
@@ -509,7 +567,6 @@
         return;
       }
 
-      // 传送门
       if (cellVal === 4) {
         const key = `${nx},${ny}`;
         if (portals.has(key)) {
@@ -519,19 +576,12 @@
           document.getElementById('gameMessage').innerHTML = '🌀 传送门！被传走了...';
           document.getElementById('gameMessage').className = 'message-box';
           renderMaze();
-          if (maze[playerPos.y][playerPos.x] === 2) {
-            levelComplete();
-            return;
-          }
+          if (maze[playerPos.y][playerPos.x] === 2) { levelComplete(); return; }
           return;
         }
       }
 
-      // 出口
-      if (cellVal === 2) {
-        levelComplete();
-        return;
-      }
+      if (cellVal === 2) { levelComplete(); return; }
 
       document.getElementById('gameMessage').innerHTML = '继续前进...';
       document.getElementById('gameMessage').className = 'message-box';
