@@ -322,7 +322,7 @@
       }
     }
 
-    // ========== 核心: 生成有路的迷宫 ==========
+    // ========== 核心: 保证有路的迷宫生成 ==========
     function generateMaze(level) {
       const sizes = [
         null,
@@ -336,11 +336,13 @@
       ROWS = size.rows;
       COLS = size.cols;
 
-      // 1. DFS 生成完美迷宫
+      // 1. DFS 生成完美迷宫, 记录最后访问的格子
       const m = Array(ROWS).fill().map(() => Array(COLS).fill(1));
       const stack = [{ x: 1, y: 1 }];
       m[1][1] = 0;
       const dirs = [[0,-2],[0,2],[-2,0],[2,0]];
+      let lastVisited = { x: 1, y: 1 };
+
       while (stack.length) {
         const { x, y } = stack[stack.length - 1];
         const neighbors = [];
@@ -356,44 +358,61 @@
           m[c.my][c.mx] = 0;
           m[c.ny][c.nx] = 0;
           stack.push({ x: c.nx, y: c.ny });
-        } else stack.pop();
+          lastVisited = { x: c.nx, y: c.ny };
+        } else {
+          stack.pop();
+        }
       }
 
-      const exitX = COLS - 2, exitY = ROWS - 2;
+      // 2. 出口 = DFS 最后访问的格子 (保证与起点连通)
+      const exitX = lastVisited.x;
+      const exitY = lastVisited.y;
       m[exitY][exitX] = 2;
       exitPos = { x: exitX, y: exitY };
 
-      // 2. 找到从起点到出口的唯一路径 (DFS 回溯)
-      function findPath(grid, sx, sy, ex, ey) {
+      // 3. BFS 找主路径 (只走 0 和 2)
+      function findPathBFS(grid) {
+        const prev = Array(ROWS).fill().map(() => Array(COLS).fill(null));
         const visited = Array(ROWS).fill().map(() => Array(COLS).fill(false));
-        const path = [];
-        function dfs(x, y) {
-          if (x === ex && y === ey) { path.push([x, y]); return true; }
-          visited[y][x] = true;
+        const q = [{ x: 1, y: 1 }];
+        visited[1][1] = true;
+        let found = false;
+        while (q.length) {
+          const { x, y } = q.shift();
+          if (x === exitX && y === exitY) { found = true; break; }
           for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
             const nx = x + dx, ny = y + dy;
             if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && !visited[ny][nx]) {
               const v = grid[ny][nx];
-              if (v === 0 || v === 2 || v === 3 || v === 4) { // 可通行
-                if (dfs(nx, ny)) { path.push([x, y]); return true; }
+              if (v === 0 || v === 2) {
+                visited[ny][nx] = true;
+                prev[ny][nx] = { x, y };
+                q.push({ x: nx, y: ny });
               }
             }
           }
-          return false;
         }
-        dfs(sx, sy);
-        return path; // 返回从出口到起点的路径 (反向)
+        if (!found) return [];
+        const path = [];
+        let cur = { x: exitX, y: exitY };
+        while (cur) {
+          path.push([cur.x, cur.y]);
+          cur = prev[cur.y][cur.x];
+        }
+        return path;
       }
 
-      const mainPath = findPath(m, 1, 1, exitX, exitY);
+      const mainPath = findPathBFS(m);
+      if (mainPath.length === 0) {
+        return generateMaze(level);
+      }
       const mainPathSet = new Set(mainPath.map(([x,y]) => `${x},${y}`));
 
-      // 3. 找出所有非主路径的通路格子 (这些是死胡同/分支，可以放道具而不堵主路)
+      // 4. 收集非主路径通路格子
       const offPathCells = [];
       for (let y = 1; y < ROWS - 1; y++) {
         for (let x = 1; x < COLS - 1; x++) {
           if (m[y][x] === 0 && !mainPathSet.has(`${x},${y}`)) {
-            // 排除起点/出口周围
             if (Math.abs(x - 1) <= 1 && Math.abs(y - 1) <= 1) continue;
             if (Math.abs(x - exitX) <= 1 && Math.abs(y - exitY) <= 1) continue;
             offPathCells.push({ x, y });
@@ -410,7 +429,7 @@
       traps.clear();
       portals.clear();
 
-      // 4. 在非主路径格子上放陷阱 (陷阱一踩就重置，但玩家本来就不需要走这些格子，所以不堵路)
+      // 5. 放陷阱
       if (level >= 2) {
         const trapCount = level === 2 ? 6 : level === 3 ? 12 : level === 4 ? 20 : 30;
         let placed = 0;
@@ -424,7 +443,7 @@
         }
       }
 
-      // 5. 传送门: 也放在非主路径格子上，成对
+      // 6. 放传送门
       if (level >= 3) {
         const pairs = level === 3 ? 2 : level === 4 ? 4 : 6;
         const freeOff = offPathCells.filter(c => m[c.y][c.x] === 0);
@@ -442,7 +461,7 @@
         }
       }
 
-      // 6. 移动墙: 只放在非主路径格子上，且只放死胡同 (安全)
+      // 7. 放移动墙
       if (level >= 4) {
         const mwTarget = level === 4 ? 6 : 10;
         const freeOff = offPathCells.filter(c => m[c.y][c.x] === 0);
@@ -456,12 +475,8 @@
         }
       }
 
-      // 7. 最终保障: 起点出口安全
-      m[1][1] = 0;
-      m[exitY][exitX] = 2;
-
-      // 8. 再次验证主路径上没有任何阻挡 (理论上不会，但保险)
-      function isReachable() {
+      // 8. 严格验证: 只有 0 和 2 算可通行
+      function isReachableStrict(grid) {
         const visited = Array(ROWS).fill().map(() => Array(COLS).fill(false));
         const q = [{ x: 1, y: 1 }];
         visited[1][1] = true;
@@ -471,8 +486,8 @@
           for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
             const nx = x + dx, ny = y + dy;
             if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && !visited[ny][nx]) {
-              const v = m[ny][nx];
-              if (v === 0 || v === 2) { // 只有纯通路和出口算真正可走 (陷阱/传送门/移动墙都不算)
+              const v = grid[ny][nx];
+              if (v === 0 || v === 2) {
                 visited[ny][nx] = true;
                 q.push({ x: nx, y: ny });
               }
@@ -481,11 +496,20 @@
         }
         return false;
       }
-      // 如果主路被堵 (不应该发生)，重试
-      if (!isReachable()) {
-        return generateMaze(level);
+
+      if (!isReachableStrict(m)) {
+        // 兜底: 清除所有道具
+        for (let y = 0; y < ROWS; y++)
+          for (let x = 0; x < COLS; x++)
+            if (m[y][x] === 3 || m[y][x] === 4 || m[y][x] === 5) m[y][x] = 0;
+        traps.clear();
+        portals.clear();
+        m[exitY][exitX] = 2;
+        if (!isReachableStrict(m)) return generateMaze(level);
       }
 
+      m[1][1] = 0;
+      m[exitY][exitX] = 2;
       return m;
     }
 
